@@ -1,0 +1,54 @@
+name: Publish Nova updates
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'release/**'
+      - '.github/workflows/release.yml'
+permissions:
+  contents: write
+concurrency:
+  group: nova-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repair existing 9.17.1 feed if no new package is staged
+        if: ${{ hashFiles('release/nova-latest.json') == '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/nova
+          gh release download 9.17.1 --pattern 'Nova_9_17_Remote_Downloads.1.novapcupdate' --dir /tmp/nova
+          cd /tmp/nova
+          echo '33d1fd2b7c4cd55905e02a54adccc06b98189722efcd8b46588d86fd5cb69a69  Nova_9_17_Remote_Downloads.1.novapcupdate' | sha256sum -c -
+          jq -n '{format:1,product:"Nova PC",version:"9.17.1",url:"https://github.com/NovaRoku/NOVA/releases/download/9.17.1/Nova_9_17_Remote_Downloads.1.novapcupdate",sha256:"33d1fd2b7c4cd55905e02a54adccc06b98189722efcd8b46588d86fd5cb69a69"}' > nova-latest.json
+          gh release upload 9.17.1 nova-latest.json --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Validate and publish staged packages
+        if: ${{ hashFiles('release/nova-latest.json') != '' }}
+        run: |
+          set -euo pipefail
+          cd release
+          python3 - <<'PY'
+          import json, hashlib, pathlib, re, os
+          m=json.loads(pathlib.Path('nova-latest.json').read_text())
+          v=m['version']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+          for item in (m,m['roku']):
+              name=item['url'].rsplit('/',1)[-1]
+              assert re.fullmatch(r'[A-Za-z0-9_.-]+',name)
+              assert item['url']==f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{v}/{name}"
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==item['sha256']
+          PY
+          version=$(jq -r .version nova-latest.json)
+          pc=$(jq -r .url nova-latest.json | xargs basename)
+          roku=$(jq -r .roku.url nova-latest.json | xargs basename)
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite published packages."
+            exit 1
+          fi
+          gh release create "$version" "$pc" "$roku" nova-latest.json --draft --title "Nova $version" --notes "Verified PC and Roku update packages."
+          gh release edit "$version" --draft=false --latest
