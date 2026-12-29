@@ -2,14 +2,34 @@
 
 Nova is a personal media hub for a Windows PC and a Roku on the same private network. It runs as a sideloaded development app. It is independent of Roku and is not a Roku Store channel.
 
-**[Download Nova 9.21.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/release/Nova_Windows_9_21_1.zip)**
+**[Download Nova 9.22.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/release/Nova_Windows_9_22_1.zip)**
 
 This Windows ZIP contains the PC app, the separate Roku ZIP and these instructions. Existing Nova users can use Update center instead. Only install software and updates from publishers you trust.
+
+## Nova Web • Host a browser player
+
+PC 9.22.1 adds an optional web player. Roku 9.21 (1) stays the same. Your Control Center remains on the host PC. An approved web account has playback access only.
+
+1. On the host PC, open Nova Web. Click Open Web Library. Copy only files you have permission to share directly into that folder. MP4 with H.264 and AAC and MP3 are good starting formats. Each approved member can play and save copies of all files in that folder.
+2. Click Local preview. The first start installs the web server dependency from PyPI in a separate Python environment. Use 64-bit Python 3.12. Open the displayed link, click Create account, and choose a unique password of at least 12 characters.
+3. In the PC app, look under Nova Web → Members and approve your test account. Sign in on the web player. Try playing, seeking, starring a favorite, and reopening the player. Stop the preview before going online.
+4. On the host PC, [install Tailscale](https://tailscale.com/download/windows) and sign in. Review [Funnel setup and limits](https://tailscale.com/docs/features/tailscale-funnel). Use a non-identifying device name because the public address includes it. If you already host another service on Tailscale port 8443, resolve that conflict before proceeding.
+5. With the preview stopped, run the following command in PowerShell on that PC. Follow the authorization link if prompted to enable HTTPS and Funnel. Press Ctrl+C once the foreground command is ready.
+
+```powershell
+tailscale funnel --https=8443 8787
+```
+
+6. Click Start online in Nova Web. Check the displayed HTTPS link from a phone with Wi-Fi off. Only share it after confirming that it shows Nova's sign-in screen. Leave the PC awake and Nova running. Visitors use a browser without installing Tailscale.
+7. Ask each friend to choose Create account. Confirm their username with them separately and approve it on the host. Pause registration when everyone has joined. To revoke access, block the member. Delete removes their account and progress. A forgotten password requires deleting and recreating that account.
+8. Click Stop site to end hosting. A PC restart or Nova update requires starting the player again. If a link fails, check Tailscale sign-in, Funnel permissions, other uses of port 8443 and browser codec support.
+
+The site is intended for a small trusted group. It has no remote admin, file uploads, live desktop or device management. It stores usernames, salted password hashes, sessions, favorites and progress under .nova/web. Anyone using the host PC can manage it. Keep this directory private. Never proxy the Control Center on port 8765. Funnel has bandwidth limits, and your home upload speed also affects playback. Nothing goes online just from installing this update.
 
 ## 1. Start the PC app
 
 1. Install 64-bit Python 3.12 for Windows from [python.org](https://www.python.org/downloads/windows/). Include the Python launcher and add Python to PATH.
-2. Right-click Nova_Windows_9_21_1.zip and choose Extract All. Use a permanent folder you can write to, such as Documents/Nova. Leave the inner Roku ZIP closed.
+2. Right-click Nova_Windows_9_22_1.zip and choose Extract All. Use a permanent folder you can write to, such as Documents/Nova. Leave the inner Roku ZIP closed.
 3. For screen sharing, run INSTALL_FFMPEG.cmd and review the Windows Package Manager prompt. If WinGet is missing, install FFmpeg separately and make ffmpeg.exe available on PATH.
 4. Run Install_Nova_Desktop.cmd. It creates a shortcut and starts Nova. Keep the extracted folder. If the shortcut fails, use START_NOVA.cmd and leave its window open.
 5. Allow the app through Windows Firewall on private networks only. Open Setup guide in Nova and note the PC address. If needed, open http://127.0.0.1:8765/ on this PC.
