@@ -1,0 +1,58 @@
+name: Check Nova 9.27.1 before release
+on:
+  push:
+    branches: [main]
+    paths: ['review927/**', '.github/workflows/check-927.yml']
+permissions:
+  contents: read
+jobs:
+  defender:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $file='review927/Nova_Windows_9_27_1.zip'
+          if ((Get-FileHash $file).Hash -ne '99684181cc2b22fc833a540fe80c5483cfcf7aebd5b6277fb7c288b3574412e6') {throw 'Package mismatch'}
+          if (!(Get-MpComputerStatus).AntivirusEnabled) {throw 'Defender unavailable'}
+          [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/review927/payload")
+          $n=(Get-ChildItem review927 -File -Recurse).Count
+          Start-MpScan -ScanType CustomScan -ScanPath (Resolve-Path review927).Path
+          $hits=@(Get-MpThreatDetection | Where-Object { $_.Resources -match 'review927' })
+          if ($hits.Count -or (Get-ChildItem review927 -File -Recurse).Count -ne $n) {throw 'Review Defender results'}
+          Write-Host "Defender reported no detections in $n files"
+  clamav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo '99684181cc2b22fc833a540fe80c5483cfcf7aebd5b6277fb7c288b3574412e6  review927/Nova_Windows_9_27_1.zip' | sha256sum -c
+          unzip -q review927/Nova_Windows_9_27_1.zip -d review927/payload
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout || true
+          clamscan --version
+          clamscan -r review927
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo '99684181cc2b22fc833a540fe80c5483cfcf7aebd5b6277fb7c288b3574412e6  review927/Nova_Windows_9_27_1.zip' | sha256sum -c
+          unzip -q review927/Nova_Windows_9_27_1.zip -d pc
+          python -m pip install aiohttp==3.14.5 playwright httpx
+          python review927/browser.py
