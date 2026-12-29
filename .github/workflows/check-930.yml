@@ -1,0 +1,110 @@
+name: Check Nova 9.30.1 before release
+on:
+  push:
+    branches: [main]
+    paths: ['review930/**', '.github/workflows/check-930.yml']
+permissions:
+  contents: read
+jobs:
+  defender:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $file='review930/Nova_PC_9_30_1.novapcupdate'
+          if ((Get-FileHash $file).Hash -ne 'cda5a9a4e467486d1e4fe01523fe0b03cad892e2813a9b324b40ca06ea7d0b22') {throw 'Package mismatch'}
+          if (!(Get-MpComputerStatus).AntivirusEnabled) {throw 'Defender unavailable'}
+          [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/review930/payload")
+          $n=(Get-ChildItem review930 -File -Recurse).Count
+          Start-MpScan -ScanType CustomScan -ScanPath (Resolve-Path review930).Path
+          $hits=@(Get-MpThreatDetection | Where-Object { $_.Resources -match 'review930' })
+          if ($hits.Count -or (Get-ChildItem review930 -File -Recurse).Count -ne $n) {throw 'Review Defender results'}
+          Write-Host "Defender reported no detections in $n files"
+  clamav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'cda5a9a4e467486d1e4fe01523fe0b03cad892e2813a9b324b40ca06ea7d0b22  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
+          unzip -q review930/Nova_PC_9_30_1.novapcupdate -d review930/payload
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout || true
+          clamscan --version
+          clamscan -r review930
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo 'cda5a9a4e467486d1e4fe01523fe0b03cad892e2813a9b324b40ca06ea7d0b22  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
+          unzip -q review930/Nova_PC_9_30_1.novapcupdate -d pc
+          python -m pip install aiohttp==3.14.5 playwright httpx
+          python review930/browser.py
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: pwsh
+        run: |
+          $file='review930/Nova_PC_9_30_1.novapcupdate'
+          if ((Get-FileHash $file).Hash -ne 'cda5a9a4e467486d1e4fe01523fe0b03cad892e2813a9b324b40ca06ea7d0b22') {throw 'Package mismatch'}
+          [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/pc")
+          ./review930/test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-windows-setup
+          path: |
+            Nova_Hub_9.30.1_x64.msi
+            NovaHub-Setup-9.30.1.exe
+          if-no-files-found: error
+  scan_installer:
+    needs: installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-windows-setup
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout || true
+          sha256sum Nova_Hub_9.30.1_x64.msi NovaHub-Setup-9.30.1.exe
+          clamscan Nova_Hub_9.30.1_x64.msi NovaHub-Setup-9.30.1.exe
+  roku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          unzip -q review930/Nova_PC_9_30_1.novapcupdate -d pc
+          PYTHONPATH=pc python3 review930/testgames.py
+          python3 -m pip install aiohttp==3.14.5
+          python3 review930/verify.py
+          unzip -q pc/Nova_Hub_9_30_Roku.zip -d tv
+          cd tv
+          npx --yes brighterscript --create-package false --copy-to-staging false
