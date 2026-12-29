@@ -5,7 +5,7 @@ Nova is a personal media hub for a Windows PC and a Roku on the same private net
 ## Start here
 
 1. On your own Roku, enroll in the [developer program](https://developer.roku.com/dev/docs/developer-setup). Press Home three times, Up twice, then Right, Left, Right, Left, Right. Note the Roku address. Enable the installer, review the agreement, set a developer password and let the Roku restart.
-2. **[Download the Windows installer](https://github.com/NovaRoku/NOVA/releases/download/9.23.1/Nova_Setup_9_23_1.exe)** and double-click it. The installer is unsigned. Review the Windows prompts. The installer checks for Python and can install Python 3.12 via WinGet. It fetches and verifies Nova, creates shortcuts and opens the app. It installs to %LOCALAPPDATA%/NovaRoku/Nova. Existing users should update through the running app.
+2. **[Download for Windows](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/downloads/Nova_Windows_9_26_1.zip)**. Install 64-bit [Python 3.12](https://www.python.org/downloads/windows/), choose Extract All, and open `Nova_App.pyw` in the extracted folder. Existing users can use Update Center.
 3. In the Windows app choose Setup guide → Connect your Roku. Enter the Roku address, then open the developer site to check it. Use the username **rokudev** if prompted. Return to the local Windows app and enter the developer password there. Select First install or Replace and click Install Nova. Replacing affects the existing sideloaded app.
 4. On the Roku choose Change address. Enter the PC address shown in the Windows app. Open Live Share and approve the matching digits on your PC.
 
@@ -13,15 +13,19 @@ A Nova Web account opens the guide and local browser player immediately. Your ow
 
 ### Manual download
 
-**[Download Nova 9.23.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/release/Nova_Windows_9_23_1.zip)**
+**[Download Nova 9.26.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/downloads/Nova_Windows_9_26_1.zip)**
 
 This Windows ZIP contains the PC app, the separate Roku ZIP and these instructions. Existing Nova users can use Update center instead. Only install software and updates from publishers you trust.
 
+## Nova Web • Browser tools
+
+The sidebar includes personal playlists, archive, themes, starter packs and a page creator. Archive hides a shared title for your account only. For access to devices, live sharing, updates or owner controls, open the corresponding section on a Windows PC with its own Nova app already running. These links connect to that PC over loopback. Public accounts have no control over the host’s devices.
+
 ## Nova Web • Host a browser player
 
-PC 9.23.1 includes an optional web player. Roku 9.21 (1) stays the same. Your Control Center remains on the host PC. An approved web account has playback access only.
+PC 9.26.1 includes an optional web player. Roku 9.21 (1) stays the same. Your Control Center remains on the host PC. An approved web account has playback access only.
 
-1. On the host PC, open Nova Web. Click Open Web Library. Copy only files you have permission to share directly into that folder. MP4 with H.264 and AAC and MP3 are good starting formats. Each approved member can play and save copies of all files in that folder.
+1. On the host PC, open Nova Web and create or unlock Web owner. Click Open Web Library. Copy only files you have permission to share directly into that folder. MP4 with H.264 and AAC and MP3 are good starting formats. Each approved member can play and save copies of all files in that folder.
 2. Click Local preview. The first start installs the web server dependency from PyPI in a separate Python environment. Use 64-bit Python 3.12. Open the displayed link, click Create account, and choose a unique password of at least 12 characters.
 3. In the PC app, look under Nova Web → Members and approve your test account. Sign in on the web player. Try playing, seeking, starring a favorite, and reopening the player. Stop the preview before going online.
 4. On the host PC, choose Set up Tailscale on Windows or [install Tailscale](https://tailscale.com/download/windows) and sign in. Review [Funnel setup and limits](https://tailscale.com/docs/features/tailscale-funnel). Use a non-identifying device name because the public address includes it. If you already host another service on Tailscale port 8443, resolve that conflict before proceeding.
@@ -40,7 +44,7 @@ The site is intended for a small trusted group. It has no remote admin, file upl
 ## 1. Start the PC app
 
 1. Install 64-bit Python 3.12 for Windows from [python.org](https://www.python.org/downloads/windows/). Include the Python launcher and add Python to PATH.
-2. Right-click Nova_Windows_9_23_1.zip and choose Extract All. Use a permanent folder you can write to, such as Documents/Nova. Leave the inner Roku ZIP closed.
+2. Right-click Nova_Windows_9_26_1.zip and choose Extract All. Use a permanent folder you can write to, such as Documents/Nova. Leave the inner Roku ZIP closed.
 3. For screen sharing, run INSTALL_FFMPEG.cmd and review the Windows Package Manager prompt. If WinGet is missing, install FFmpeg separately and make ffmpeg.exe available on PATH.
 4. Run Install_Nova_Desktop.cmd. It creates a shortcut and starts Nova. Keep the extracted folder. If the shortcut fails, use START_NOVA.cmd and leave its window open.
 5. Allow the app through Windows Firewall on private networks only. Open Setup guide in Nova and note the PC address. If needed, open http://127.0.0.1:8765/ on this PC.
