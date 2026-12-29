@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: "!contains(github.event.head_commit.message, '[setup-only]')"
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -26,6 +27,16 @@ jobs:
           cd /tmp/nova
           echo '33d1fd2b7c4cd55905e02a54adccc06b98189722efcd8b46588d86fd5cb69a69  Nova_9_17_Remote_Downloads.1.novapcupdate' | sha256sum -c -
           jq -n '{format:1,product:"Nova PC",version:"9.17.1",url:"https://github.com/NovaRoku/NOVA/releases/download/9.17.1/Nova_9_17_Remote_Downloads.1.novapcupdate",sha256:"33d1fd2b7c4cd55905e02a54adccc06b98189722efcd8b46588d86fd5cb69a69"}' > nova-latest.json
+          $tmp = Join-Path $env:RUNNER_TEMP 'NovaCheck'
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          $trial = Join-Path $tmp 'check.cmd'
+          $body.Replace('call Install_Nova_Desktop.cmd','exit /b 0') | Set-Content -Encoding ascii $trial
+          $original = $env:LOCALAPPDATA
+          try {
+            $env:LOCALAPPDATA = $tmp
+            cmd.exe /d /c "call $trial < NUL"
+            if (!(Test-Path "$tmp\NovaRoku\Nova\Nova_App.pyw")) {throw 'Download or install check failed'}
+          } finally { $env:LOCALAPPDATA = $original }
           gh release upload 9.17.1 nova-latest.json --clobber --repo "$GITHUB_REPOSITORY"
       - name: Validate and publish staged packages
         if: ${{ hashFiles('release/nova-latest.json') != '' }}
@@ -53,7 +64,7 @@ jobs:
           gh release create "$version" "$pc" "$roku" nova-latest.json --draft --title "Nova $version" --notes "Verified PC and Roku update packages."
           gh release edit "$version" --draft=false --latest
   windows_setup:
-    if: contains(github.event.head_commit.message, '[windows-setup]')
+    if: always() && (needs.publish.result == 'success' || needs.publish.result == 'skipped') && contains(github.event.head_commit.message, '[windows-setup]')
     needs: publish
     runs-on: windows-latest
     steps:
@@ -64,14 +75,15 @@ jobs:
           $ErrorActionPreference = "Stop"
           $feed = Get-Content release/nova-latest.json -Raw | ConvertFrom-Json
           $base = 'Nova_Setup_' + $feed.version.Replace('.','_')
-          $cmd = "installer/$base.cmd"
+          $cmd = (Resolve-Path "installer\$base.cmd").Path
+          $src = (Resolve-Path "installer\Setup.cs").Path
           $body = Get-Content $cmd -Raw
           if (!$body.Contains($feed.sha256) -or !$body.Contains($feed.url)) {throw 'Installer mismatch'}
           foreach ($line in ($body -split "`n")) {
             if ($line.Trim() -match '^-?[^\r\n]*-Command "(.+)"$') { [void][scriptblock]::Create($Matches[1]) }
           }
           $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $compiler /nologo /target:exe /reference:System.Windows.Forms.dll "/out:$base.exe" "/resource:$cmd,NovaSetup.cmd" installer/Setup.cs
+          & $compiler /nologo /target:exe /reference:System.Windows.Forms.dll "/out:$base.exe" "/resource:$cmd,NovaSetup.cmd" "$src"
           if ($LASTEXITCODE) {throw 'Setup did not compile'}
           & ".\$base.exe" --verify
           if ($LASTEXITCODE) {throw 'Embedded installer missing'}
