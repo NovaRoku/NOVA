@@ -1,12 +1,12 @@
 {
   "format": 1,
   "product": "Nova PC",
-  "version": "9.28.1",
-  "url": "https://github.com/NovaRoku/NOVA/releases/download/9.28.1/Nova_PC_9_28_1.novapcupdate",
-  "sha256": "9935ef496d1b7db269e7ccbedfbf67aa21eebf73bb129302b403dbc02c4cef40",
+  "version": "9.29.1",
+  "url": "https://github.com/NovaRoku/NOVA/releases/download/9.29.1/Nova_PC_9_29_1.novapcupdate",
+  "sha256": "7c2785650cd0c70d18b0e5ca0e82b3713b0688204bc826713dce138e00800264",
   "roku": {
-    "version": "9.21.1",
-    "url": "https://github.com/NovaRoku/NOVA/releases/download/9.28.1/Nova_Hub_9_21_Roku.zip",
-    "sha256": "8dffc6d8ca24e9a1a00894fbda78fd9082aed071675c7199bbf8b5ecba39a09c"
+    "version": "9.29.1",
+    "url": "https://github.com/NovaRoku/NOVA/releases/download/9.29.1/Nova_Hub_9_29_Roku.zip",
+    "sha256": "11245996313d51de3b348a67e5a0c20c6adb9a05045f168b7f981120257b6a12"
   }
 }

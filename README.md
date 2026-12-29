@@ -7,7 +7,7 @@ Nova is a personal media hub for a Windows PC and a Roku on the same private net
 **Security update** — Unlock the local Control Center with your existing Web owner password. If there is no owner yet, set one on the host PC before giving anyone access. The owner password is separate from website member passwords. Lock the dashboard before handing over your PC. A reload or 30-minute timeout also locks it.
 
 1. On your own Roku, enroll in the [developer program](https://developer.roku.com/dev/docs/developer-setup). Press Home three times, Up twice, then Right, Left, Right, Left, Right. Note the Roku address. Enable the installer, review the agreement, set a developer password and let the Roku restart.
-2. **[Download for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.28.1/Nova_Hub_9.28.1_x64.msi)**. This per-user MSI requires 64-bit Python 3.12 from python.org. It is unsigned and may display Unknown publisher. Only install software from a source you trust. Existing Nova users should stay with Update Center.
+2. **[Download for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.29.1/NovaHub-Setup-9.29.1.exe)**. This per-user installer requires 64-bit Python 3.12 from python.org. It is unsigned and may display Unknown publisher. Only install software from a source you trust. Existing Nova users should stay with Update Center.
 3. In the Windows app choose Setup guide → Connect your Roku. Enter the Roku address, then open the developer site to check it. Use the username **rokudev** if prompted. Return to the local Windows app and enter the developer password there. Select First install or Replace and click Install Nova. Replacing affects the existing sideloaded app.
 4. On the Roku choose Change address. Enter the PC address shown in the Windows app. Open Live Share and approve the matching digits on your PC.
 
@@ -15,9 +15,19 @@ A Nova Web account opens the guide and local browser player immediately. Your ow
 
 ### Manual download
 
-**[Download Nova 9.28.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/releases/download/9.28.1/Nova_Hub_9.28.1_x64.msi)**
+**[Alternative MSI installer for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.29.1/Nova_Hub_9.29.1_x64.msi)**
 
 This Windows installer contains the PC app, the separate Roku ZIP and these instructions. Existing Nova users can use Update center instead. Only install software and updates from publishers you trust.
+
+## Two-player games
+
+Open Apps on Roku after updating the channel and pairing in Live Share. In Nova Web, select Table games. Share a single screen and take turns. Keep the PC running. Games resume in memory until the server restarts or the session is evicted.
+
+- Chess supports castling, en passant and promotion. Select a piece to highlight legal destinations. Threefold repetition and the 50-move rule automatically draw.
+- Four in a Row lets each player drop a tile into a column. Connect four horizontally, vertically or diagonally.
+- Card Pairs has eight hidden pairs. Match two cards to play again.
+
+On Roku use arrows and OK. Press Play and confirm to restart, or Back to exit.
 
 ## Nova Web • Browser tools
 
@@ -25,7 +35,7 @@ The sidebar includes personal playlists, archive, themes, starter packs and a pa
 
 ## Nova Web • Host a browser player
 
-PC 9.28.1 includes an optional web player. Roku 9.21 (1) stays the same. Your Control Center remains on the host PC. An approved web account has playback access only.
+PC 9.29.1 includes an optional web player. Roku 9.29 (1) adds games. Your Control Center remains on the host PC. An approved web account has playback access only.
 
 1. On the host PC, unlock Control Center and open Nova Web. Click Open Web Library. Copy only files you have permission to share directly into that folder. MP4 with H.264 and AAC and MP3 are good starting formats. Each approved member can play and save copies of all files in that folder.
 2. Click Local preview. The first start installs the web server dependency from PyPI in a separate Python environment. Use 64-bit Python 3.12. Open the displayed link, click Create account, and choose a unique password of at least 12 characters.
@@ -46,7 +56,7 @@ The site is intended for a small trusted group. It has no remote admin, file upl
 ## 1. Start the PC app
 
 1. Install 64-bit Python 3.12 for Windows from [python.org](https://www.python.org/downloads/windows/). Include the Python launcher and add Python to PATH.
-2. Run the MSI. Files are installed to %LOCALAPPDATA%/NovaRoku/Nova. Leave the Roku ZIP intact.
+2. Run Nova Hub Setup or the alternative MSI. Files are installed to %LOCALAPPDATA%/NovaRoku/Nova. Leave the Roku ZIP intact.
 3. For screen sharing, run INSTALL_FFMPEG.cmd and review the Windows Package Manager prompt. If WinGet is missing, install FFmpeg separately and make ffmpeg.exe available on PATH.
 4. Open Nova Hub from the Start menu. To remove it, quit Nova, then use Windows Settings → Apps → Installed apps. User files remain in the app folder.
 5. Allow the app through Windows Firewall on private networks only. Open Setup guide in Nova and note the PC address. If needed, open http://127.0.0.1:8765/ on this PC.
@@ -60,7 +70,7 @@ Use a Roku you control. Review [Roku's developer setup instructions](https://dev
 1. On the Roku remote press Home three times, Up twice, then Right, Left, Right, Left, Right.
 2. Note the Roku address. Enable the Development Application Installer, review the agreement, set a developer password and let the Roku restart. Keep this password private and separate from your Roku account password.
 3. On the PC open the Roku address shown on the TV in a browser. Sign in as **rokudev** with the developer password.
-4. Choose Upload and select **Nova_Hub_9_21_Roku.zip** from the installed folder. Choose Install with zip or Replace if upgrading. Uploading the Windows ZIP here causes a missing manifest error.
+4. Choose Upload and select **Nova_Hub_9_29_Roku.zip** from the installed folder. Choose Install with zip or Replace if upgrading. Uploading the Windows ZIP here causes a missing manifest error.
 
 ## 3. Pair once
 

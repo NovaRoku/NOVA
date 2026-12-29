@@ -39,12 +39,13 @@ jobs:
             if (!(Test-Path "$tmp\NovaRoku\Nova\Nova_App.pyw")) {throw 'Download or install check failed'}
           } finally { $env:LOCALAPPDATA = $original }
           gh release upload 9.17.1 nova-latest.json --clobber --repo "$GITHUB_REPOSITORY"
-      - name: Fetch tested Nova 9.28.1 installer
-        if: hashFiles('release/Nova_PC_9_28_1.novapcupdate') != ''
+      - name: Fetch tested Nova 9.29.1 installer
+        if: hashFiles('release/Nova_PC_9_29_1.novapcupdate') != ''
         run: |
-          if [ "$(jq -r .version release/nova-latest.json)" = "9.28.1" ]; then
-            gh run download 52634540074 --name nova-windows-msi --dir release
-            echo 'f7b6b9d7c16cf45bcf3703f572691699e97acf5a5bf3ce055d9c2674da926910  release/Nova_Hub_9.28.1_x64.msi' | sha256sum -c
+          if [ "$(jq -r .version release/nova-latest.json)" = "9.29.1" ]; then
+            gh run download 52636483716 --name nova-windows-setup --dir release
+            echo 'b96e13443825fe24fbfa5229e6bbc06a4c386095f8a74cd4422b3ce25f51dc7c  release/Nova_Hub_9.29.1_x64.msi' | sha256sum -c
+            echo 'bb00bc8e7774be8ebe1db1e39e857ab28b9047d7646e2e99dc424a29454967fc  release/NovaHub-Setup-9.29.1.exe' | sha256sum -c
           fi
       - name: Validate and publish staged packages
         if: ${{ hashFiles('release/nova-latest.json') != '' }}
@@ -71,7 +72,7 @@ jobs:
           fi
           notes="Verified PC and Roku update packages."
           assets=()
-          if [ "$version" = "9.28.1" ]; then assets+=(Nova_Hub_9.28.1_x64.msi); notes="New Windows users can install Nova_Hub_9.28.1_x64.msi after installing 64-bit Python 3.12 from python.org. The MSI is unsigned. Open Nova Hub from Start. Existing installations should use Update Center. Roku is unchanged."; fi
+          if [ "$version" = "9.29.1" ]; then assets+=(Nova_Hub_9.29.1_x64.msi NovaHub-Setup-9.29.1.exe); notes="New users can install NovaHub-Setup-9.29.1.exe or the alternative MSI. Both are unsigned and require 64-bit Python 3.12. Open Nova Hub from Start. Existing users should use Update Center. Update the paired Roku too for Chess, Four in a Row and Card Pairs. These games are for two people sharing one screen."; fi
           gh release create "$version" "$pc" "$roku" nova-latest.json "${assets[@]}" --draft --title "Nova $version" --notes "$notes"
           gh release edit "$version" --draft=false --latest
   windows_setup:
