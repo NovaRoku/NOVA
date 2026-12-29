@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
    b.goto(web);b.wait_for_selector('#switch');b.set_viewport_size({'width':375,'height':780})
    assert b.evaluate('document.documentElement.scrollWidth<=375')
    b.click('#switch');b.fill('#user','member1');b.fill('#pass',secrets.token_urlsafe(16));b.click('#submit');b.wait_for_selector('#autoNext')
-   b.uncheck('#autoNext');b.wait_for_function("!document.getElementById('autoNext').disabled")
+   b.uncheck('#autoNext');b.wait_for_selector('#autoNext:enabled')
    assert b.request.get(web+'/admin/web').status==404
    assert b.request.post(web+'/admin/web',data={'action':'createOwner'},headers={'X-Nova-Web':'1','Origin':web}).status==404
    assert page.evaluate("async()=> (await api('/admin/web')).users[0].autoplay")==0
