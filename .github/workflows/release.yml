@@ -52,3 +52,29 @@ jobs:
           fi
           gh release create "$version" "$pc" "$roku" nova-latest.json --draft --title "Nova $version" --notes "Verified PC and Roku update packages."
           gh release edit "$version" --draft=false --latest
+  windows_setup:
+    if: contains(github.event.head_commit.message, '[windows-setup]')
+    needs: publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and verify Windows setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $feed = Get-Content release/nova-latest.json -Raw | ConvertFrom-Json
+          $base = 'Nova_Setup_' + $feed.version.Replace('.','_')
+          $cmd = "installer/$base.cmd"
+          $body = Get-Content $cmd -Raw
+          if (!$body.Contains($feed.sha256) -or !$body.Contains($feed.url)) {throw 'Installer mismatch'}
+          foreach ($line in ($body -split "`n")) {
+            if ($line.Trim() -match '^-?[^\r\n]*-Command "(.+)"$') { [void][scriptblock]::Create($Matches[1]) }
+          }
+          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $compiler /nologo /target:exe /reference:System.Windows.Forms.dll "/out:$base.exe" "/resource:$cmd,NovaSetup.cmd" installer/Setup.cs
+          if ($LASTEXITCODE) {throw 'Setup did not compile'}
+          & ".\$base.exe" --verify
+          if ($LASTEXITCODE) {throw 'Embedded installer missing'}
+          gh release upload $feed.version "$base.exe" "$cmd"
+        env:
+          GH_TOKEN: ${{ github.token }}
