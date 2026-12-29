@@ -5,7 +5,7 @@ Nova is a personal media hub for a Windows PC and a Roku on the same private net
 ## Start here
 
 1. On your own Roku, enroll in the [developer program](https://developer.roku.com/dev/docs/developer-setup). Press Home three times, Up twice, then Right, Left, Right, Left, Right. Note the Roku address. Enable the installer, review the agreement, set a developer password and let the Roku restart.
-2. **[Download the Windows installer](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/installer/Nova_Setup_9_23_1.cmd)** and double-click it. Review the Windows prompts. The installer checks for Python and can install Python 3.12 via WinGet. It fetches and verifies Nova, creates shortcuts and opens the app. It installs to %LOCALAPPDATA%/NovaRoku/Nova. Existing users should update through the running app.
+2. **[Download the Windows installer](https://github.com/NovaRoku/NOVA/releases/download/9.23.1/Nova_Setup_9_23_1.exe)** and double-click it. The installer is unsigned. Review the Windows prompts. The installer checks for Python and can install Python 3.12 via WinGet. It fetches and verifies Nova, creates shortcuts and opens the app. It installs to %LOCALAPPDATA%/NovaRoku/Nova. Existing users should update through the running app.
 3. In the Windows app choose Setup guide → Connect your Roku. Enter the Roku address, then open the developer site to check it. Use the username **rokudev** if prompted. Return to the local Windows app and enter the developer password there. Select First install or Replace and click Install Nova. Replacing affects the existing sideloaded app.
 4. On the Roku choose Change address. Enter the PC address shown in the Windows app. Open Live Share and approve the matching digits on your PC.
 
