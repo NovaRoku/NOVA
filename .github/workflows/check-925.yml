@@ -1,0 +1,58 @@
+name: Check Nova 9.25.1 before release
+on:
+  push:
+    branches: [main]
+    paths: ['candidate/**', '.github/workflows/check-925.yml']
+permissions:
+  contents: read
+jobs:
+  defender:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $file='candidate/Nova_PC_9_25_1.novapcupdate'
+          if ((Get-FileHash $file).Hash -ne 'c03732372f119ae718e4c0ced4dcedd33276bacb60f53b35cbbd52694eb0585d') {throw 'Package mismatch'}
+          if (!(Get-MpComputerStatus).AntivirusEnabled) {throw 'Defender unavailable'}
+          [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/candidate/payload")
+          $n=(Get-ChildItem candidate -File -Recurse).Count
+          Start-MpScan -ScanType CustomScan -ScanPath (Resolve-Path candidate).Path
+          $hits=@(Get-MpThreatDetection | Where-Object { $_.Resources -match 'candidate' })
+          if ($hits.Count -or (Get-ChildItem candidate -File -Recurse).Count -ne $n) {throw 'Review Defender results'}
+          Write-Host "Defender reported no detections in $n files"
+  clamav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          echo 'c03732372f119ae718e4c0ced4dcedd33276bacb60f53b35cbbd52694eb0585d  candidate/Nova_PC_9_25_1.novapcupdate' | sha256sum -c
+          unzip -q candidate/Nova_PC_9_25_1.novapcupdate -d candidate/payload
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout || true
+          clamscan --version
+          clamscan -r candidate
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          echo 'c03732372f119ae718e4c0ced4dcedd33276bacb60f53b35cbbd52694eb0585d  candidate/Nova_PC_9_25_1.novapcupdate' | sha256sum -c
+          unzip -q candidate/Nova_PC_9_25_1.novapcupdate -d pc
+          python -m pip install aiohttp==3.14.5 playwright httpx
+          python candidate/browser.py
