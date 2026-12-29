@@ -1,2 +1,49 @@
-# NOVA
-rokuNovaUpdater
+# Nova for Windows and Roku
+
+Nova is a personal media hub for a Windows PC and a Roku on the same private network. It runs as a sideloaded development app. It is independent of Roku and is not a Roku Store channel.
+
+**[Download Nova 9.21.1 for Windows and Roku](https://github.com/NovaRoku/NOVA/raw/refs/heads/main/release/Nova_Windows_9_21_1.zip)**
+
+This Windows ZIP contains the PC app, the separate Roku ZIP and these instructions. Existing Nova users can use Update center instead. Only install software and updates from publishers you trust.
+
+## 1. Start the PC app
+
+1. Install 64-bit Python 3.12 for Windows from [python.org](https://www.python.org/downloads/windows/). Include the Python launcher and add Python to PATH.
+2. Right-click Nova_Windows_9_21_1.zip and choose Extract All. Use a permanent folder you can write to, such as Documents/Nova. Leave the inner Roku ZIP closed.
+3. For screen sharing, run INSTALL_FFMPEG.cmd and review the Windows Package Manager prompt. If WinGet is missing, install FFmpeg separately and make ffmpeg.exe available on PATH.
+4. Run Install_Nova_Desktop.cmd. It creates a shortcut and starts Nova. Keep the extracted folder. If the shortcut fails, use START_NOVA.cmd and leave its window open.
+5. Allow the app through Windows Firewall on private networks only. Open Setup guide in Nova and note the PC address. If needed, open http://127.0.0.1:8765/ on this PC.
+
+Use a trusted home network. Other devices on that network may be able to browse or play shared library files. Keep private files out of shared folders. Do not forward port 8765 or the Roku developer installer to the internet.
+
+## 2. Set up the Roku
+
+Use a Roku you control. Review [Roku's developer setup instructions](https://developer.roku.com/dev/docs/developer-setup) and enroll in the developer program. A new sideload may replace an existing development app. Keep a backup before proceeding.
+
+1. On the Roku remote press Home three times, Up twice, then Right, Left, Right, Left, Right.
+2. Note the Roku address. Enable the Development Application Installer, review the agreement, set a developer password and let the Roku restart. Keep this password private and separate from your Roku account password.
+3. On the PC open the Roku address shown on the TV in a browser. Sign in as **rokudev** with the developer password.
+4. Choose Upload and select **Nova_Hub_9_21_Roku.zip** from the extracted folder. Choose Install with zip or Replace if upgrading. Uploading the Windows ZIP here causes a missing manifest error.
+
+## 3. Pair once
+
+1. On Nova's TV connection screen choose Change address. Enter the **PC address** from Setup guide, using numbers and dots only. Select Connect.
+2. Open Live Share on the TV and Live sharing & remote on the PC. Compare the four digits and approve only your matching TV. Repeat for each Roku.
+3. Nova remembers a paired TV at the same network address. If the address changes, connect again. Under Devices & remote you can name or forget a TV.
+
+## 4. Play media and share sound
+
+- Choose Add media on the PC for your own MP4 videos and MP3 tracks. On the TV open Videos or Music. To build a queue, select titles on PC, choose a TV, click Add selected, then open Up Next in My Apps.
+- For screen sharing, open Live Share on TV. In Live sharing on PC, choose the paired TV. Lower TV volume and click Test picture + sound. Stop the test after you hear the quiet pulsing tone.
+- Check PC audio, play some sound through the default Windows speakers or headphones, then choose Start sharing. This shares the full desktop and system sounds, including notifications. Press Stop when finished.
+- If the test works but desktop audio is silent, check Windows Volume Mixer, use the default output and restart sharing after changing output devices. Look for signal detected. Try stereo at 48 kHz and 720p30. Exclusive or protected playback can be unavailable. Browser snapshots are silent.
+- If the test itself is silent, check TV mute, HDMI output and the soundbar, then try Roku stereo output. Check that FFmpeg is installed and restart Nova.
+
+## 5. Updates and the owner panel
+
+1. If you trust NovaRoku/NOVA, click Enable Nova release feed in Setup guide. This lets GitHub releases deliver executable PC updates. Choose Update center, Check now, then Install & restart Nova when ready.
+2. On your PC under Devices & remote, configure each TV's developer password for the current session. These passwords are held in memory. Enter them again after a PC server restart.
+3. Review the staged version in Owner panel. Choose Queue for all paired TVs and confirm. Stop sharing and leave each TV on Home inside Nova. The PC waits for offline TVs and skips current or unpaired devices.
+4. Reopen Nova on each TV. Look for Verified current. A changed release requires a new queue. Clear queue removes pending work. Running installs and separately enabled auto-install settings are unaffected.
+
+The panel is local to the PC. Anyone with access to that PC session can use it. Installing Nova on another household's PC creates an independent server. Share the public download link only, never your working Nova folder or developer password.
