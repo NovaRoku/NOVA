@@ -1,0 +1,61 @@
+name: Inspect published 9.23.1 installer without executing it
+on:
+  push:
+    paths: ['.github/workflows/inspect-923.yml']
+permissions:
+  contents: read
+jobs:
+  clamav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify published files and embedded installer
+        run: |
+          set -eu
+          mkdir scan
+          cd scan
+          for name in Nova_Setup_9_23_1.exe Nova_Setup_9_23_1.cmd Nova_PC_9_23_1.novapcupdate; do
+            curl -fsSL "https://github.com/NovaRoku/NOVA/releases/download/9.23.1/$name" -o "$name"
+          done
+          sha256sum -c <<'HASH'
+          e382703c27cef90596d33ad32b142a4efdbae4609c92413027b8bb6094c82d6d  Nova_Setup_9_23_1.exe
+          f12fd55b40b31f42a5f3ba45f6330995d0149bd79573cd9559c77ee41a2a7093  Nova_Setup_9_23_1.cmd
+          804622e0220b08fd8f669a04a9133533dcb7a29fbb25d55fe2b7307210349206  Nova_PC_9_23_1.novapcupdate
+          HASH
+          python3 - <<'PY'
+          from pathlib import Path
+          exe=Path('Nova_Setup_9_23_1.exe').read_bytes()
+          cmd=Path('Nova_Setup_9_23_1.cmd').read_bytes()
+          print('Embedded command matches published script:',cmd in exe)
+          PY
+          unzip -q Nova_PC_9_23_1.novapcupdate -d payload
+      - name: Scan with ClamAV
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout || true
+          clamscan --version
+          clamscan -r scan
+  defender:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Defender and request static scan
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $status=Get-MpComputerStatus
+          $status | Select-Object AntivirusEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated
+          if (!$status.AntivirusEnabled) { throw 'Defender unavailable on this hosted runner' }
+          $dir=New-Item -Type Directory -Path scan
+          foreach ($name in @('Nova_Setup_9_23_1.exe','Nova_Setup_9_23_1.cmd','Nova_PC_9_23_1.novapcupdate')){
+            Invoke-WebRequest "https://github.com/NovaRoku/NOVA/releases/download/9.23.1/$name" -OutFile "scan/$name"
+          }
+          Get-FileHash scan/*
+          Get-AuthenticodeSignature scan/Nova_Setup_9_23_1.exe | Select-Object Status,StatusMessage
+          Start-MpScan -ScanType CustomScan -ScanPath $dir.FullName
+          $hits=@(Get-MpThreatDetection | Where-Object { $_.Resources -match 'Nova_' })
+          $hits | Select-Object ThreatID,Resources,ActionSuccess
+          if ($hits.Count -or (Get-ChildItem scan).Count -ne 3) {throw 'Review Defender detections or removed files'}
+          Write-Host 'No detections reported for the three release assets'
