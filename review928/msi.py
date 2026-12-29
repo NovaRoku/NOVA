@@ -5,7 +5,7 @@ refs=[]
 for i,f in enumerate(sorted(Path('pc').iterdir())):
  if not f.is_file() or f.name=='pc-release.json':continue
  guid=uuid5(NAMESPACE_URL,'https://github.com/NovaRoku/NOVA/windows/'+f.name)
- files.append(f'<Component Id="Part{i}" Guid="{guid}" Win64="yes"><File Id="File{i}" Source="pc\\{f.name}" KeyPath="yes"/></Component>')
+ files.append(f'<Component Id="Part{i}" Guid="{guid}" Win64="yes"><File Id="File{i}" Source="pc\\{f.name}"/><RegistryValue Root="HKCU" Key="Software\\NovaRoku\\NovaHub\\Files" Name="{f.name}" Type="integer" Value="1" KeyPath="yes"/></Component>')
  refs.append(f'<ComponentRef Id="Part{i}"/>')
 xml=r'''<?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
@@ -27,6 +27,8 @@ xml=r'''<?xml version="1.0" encoding="UTF-8"?>
 </Directory></Directory></Directory>
 <Directory Id="ProgramMenuFolder">
 <Component Id="Menu" Guid="42FDA95F-12A8-48D9-858A-C227246ED23A" Win64="yes">
+<RemoveFolder Id="CleanApp" Directory="INSTALLFOLDER" On="uninstall"/>
+<RemoveFolder Id="CleanVendor" Directory="Vendor" On="uninstall"/>
 <Shortcut Id="Launch" Name="Nova Hub" Target="[PYHOME]pythonw.exe" Arguments="&quot;[INSTALLFOLDER]Nova_App.pyw&quot;" WorkingDirectory="INSTALLFOLDER" Icon="Nova.ico"/>
 <RegistryValue Root="HKCU" Key="Software\NovaRoku\NovaHub" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
 </Component></Directory>
