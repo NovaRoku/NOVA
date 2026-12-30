@@ -17,7 +17,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $file='review930/Nova_PC_9_30_1.novapcupdate'
-          if ((Get-FileHash $file).Hash -ne 'e7cee463e49e40d1e52eba548f2b37c8ae2805a7c0f5543cdda39b6f93da40a3') {throw 'Package mismatch'}
+          if ((Get-FileHash $file).Hash -ne '6e9972f9862068a8fbfee32263717c78edd086ea83cf1b2eb7a16e1781474dee') {throw 'Package mismatch'}
           if (!(Get-MpComputerStatus).AntivirusEnabled) {throw 'Defender unavailable'}
           [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/review930/payload")
           $n=(Get-ChildItem review930 -File -Recurse).Count
@@ -33,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          echo 'e7cee463e49e40d1e52eba548f2b37c8ae2805a7c0f5543cdda39b6f93da40a3  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
+          echo '6e9972f9862068a8fbfee32263717c78edd086ea83cf1b2eb7a16e1781474dee  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
           unzip -q review930/Nova_PC_9_30_1.novapcupdate -d review930/payload
           sudo apt-get update -qq
           sudo apt-get install -y -qq clamav
@@ -52,7 +52,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          echo 'e7cee463e49e40d1e52eba548f2b37c8ae2805a7c0f5543cdda39b6f93da40a3  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
+          echo '6e9972f9862068a8fbfee32263717c78edd086ea83cf1b2eb7a16e1781474dee  review930/Nova_PC_9_30_1.novapcupdate' | sha256sum -c
           unzip -q review930/Nova_PC_9_30_1.novapcupdate -d pc
           python -m pip install aiohttp==3.14.5 playwright httpx
           python review930/browser.py
@@ -69,7 +69,7 @@ jobs:
       - shell: pwsh
         run: |
           $file='review930/Nova_PC_9_30_1.novapcupdate'
-          if ((Get-FileHash $file).Hash -ne 'e7cee463e49e40d1e52eba548f2b37c8ae2805a7c0f5543cdda39b6f93da40a3') {throw 'Package mismatch'}
+          if ((Get-FileHash $file).Hash -ne '6e9972f9862068a8fbfee32263717c78edd086ea83cf1b2eb7a16e1781474dee') {throw 'Package mismatch'}
           [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $file).Path,"$PWD/pc")
           ./review930/test.ps1
       - uses: actions/upload-artifact@v4
