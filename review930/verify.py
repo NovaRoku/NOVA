@@ -37,10 +37,19 @@ def run():
    assert proc.stdout.readline().strip()==b'READY'
    try:urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8787/chess-room',data=b'{}'));raise AssertionError()
    except urllib.error.HTTPError as e:assert e.code==403
+   import hmac
+   who=secrets.token_hex(20)
+   auth=hmac.digest(token.encode(),('player:'+who).encode(),'sha256').hex()
+   def direct(player,k):
+    req=urllib.request.Request('http://127.0.0.1:8787/chess-room',headers={'X-Nova-Room':auth,'X-Nova-Player':player,'Content-Type':'application/json'},data=json.dumps(dict(cell=k)).encode())
+    return json.load(urllib.request.urlopen(req))
+   assert direct(who,1)['status'].startswith('Waiting')
+   try:direct('0'*40,-1);raise AssertionError()
+   except urllib.error.HTTPError as e:assert e.code==403
    host=('',token)
    def play(key,k=-1,rev=-1,reset=False):
     return nr.arena(key,dict(game='arena',cell=k,rev=rev,reset=reset),host)
-   assert len(play('a')['cells'])==6
+   assert len(play('a')['cells'])==3
    code=play('a',1)['detail'].split()[-1];assert len(code)==6
    assert len(play('b',2)['cells'])==12
    for n in code:play('b',int(n)-1 if n!='0' else 10)
