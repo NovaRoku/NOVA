@@ -7,7 +7,7 @@ Nova is a personal media hub for a Windows PC and a Roku on the same private net
 **Security update** — Unlock the local Control Center with your existing Web owner password. If there is no owner yet, set one on the host PC before giving anyone access. The owner password is separate from website member passwords. Lock the dashboard before handing over your PC. A reload or 30-minute timeout also locks it.
 
 1. On your own Roku, enroll in the [developer program](https://developer.roku.com/dev/docs/developer-setup). Press Home three times, Up twice, then Right, Left, Right, Left, Right. Note the Roku address. Enable the installer, review the agreement, set a developer password and let the Roku restart.
-2. **[Download for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.29.1/NovaHub-Setup-9.29.1.exe)**. This per-user installer requires 64-bit Python 3.12 from python.org. It is unsigned and may display Unknown publisher. Only install software from a source you trust. Existing Nova users should stay with Update Center.
+2. **[Download for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.30.1/NovaHub-Setup-9.30.1.exe)**. This per-user installer requires 64-bit Python 3.12 from python.org. It is unsigned and may display Unknown publisher. Only install software from a source you trust. Existing Nova users should stay with Update Center.
 3. In the Windows app choose Setup guide → Connect your Roku. Enter the Roku address, then open the developer site to check it. Use the username **rokudev** if prompted. Return to the local Windows app and enter the developer password there. Select First install or Replace and click Install Nova. Replacing affects the existing sideloaded app.
 4. On the Roku choose Change address. Enter the PC address shown in the Windows app. Open Live Share and approve the matching digits on your PC.
 
@@ -15,13 +15,28 @@ A Nova Web account opens the guide and local browser player immediately. Your ow
 
 ### Manual download
 
-**[Alternative MSI installer for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.29.1/Nova_Hub_9.29.1_x64.msi)**
+**[Alternative MSI installer for Windows](https://github.com/NovaRoku/NOVA/releases/download/9.30.1/Nova_Hub_9.30.1_x64.msi)**
 
 This Windows installer contains the PC app, the separate Roku ZIP and these instructions. Existing Nova users can use Update center instead. Only install software and updates from publishers you trust.
 
-## Two-player games
+## Chess without a PC
 
-Open Apps on Roku after updating the channel and pairing in Live Share. In Nova Web, select Table games. Share a single screen and take turns. Keep the PC running. Games resume in memory until the server restarts or the session is evicted.
+After updating the channel, go to My Apps → Chess. Easy, Medium, Hard and 2 players run on Roku even if your PC is off. Use arrows and OK to select a piece and then a green destination. OK on the same piece cancels. Back leaves the board and ends the local game. No offline saves.
+
+## Play another Roku
+
+- Two TVs on one PC can both choose Chess → Online. Pick Quick on both TVs or choose Host and enter the six digits under Join on the other TV. The PC runs this lobby.
+- For different homes, the host starts online sharing in Nova Web, copies a chess invite and sends it privately to the guest. This also makes the host’s Nova Web site reachable online. Share the invitation only with a trusted player. Keep the host PC running.
+- The guest pastes the invite in Nova Web → Chess Arena → Use friend's lobby. On the paired guest Roku open Chess → Online and wait for Quick, Host and Join. Go back, choose Guest and check that the lobby opens. The guest PC can now shut down. Guest uses a saved player credential limited to that host session. Stopping the host site invalidates it. Set up again after a host restart.
+- Quick matches only players on that lobby. Press Play then OK to leave the room. Back returns to the picker and allows rejoining a live room for up to 15 minutes.
+
+## Install game apps
+
+Update PC and Roku once. In Nova Store press Replay, then install Chess Arena, Golf Solitaire or Flip Eight. Open them in My Apps. Chess Arena opens the same chess picker as built-in Chess. Golf Solitaire and Flip Eight need a paired running PC. In Golf, clear exposed cards one rank above or below the waste card. Ace is low. Flip Eight is a two-player tile game. Trap a row of opposing tiles to flip them.
+
+## Other table games
+
+The browser table games and other PC-backed games require the server.
 
 - Chess supports castling, en passant and promotion. Select a piece to highlight legal destinations. Threefold repetition and the 50-move rule automatically draw.
 - Four in a Row lets each player drop a tile into a column. Connect four horizontally, vertically or diagonally.
@@ -35,7 +50,7 @@ The sidebar includes personal playlists, archive, themes, starter packs and a pa
 
 ## Nova Web • Host a browser player
 
-PC 9.29.1 includes an optional web player. Roku 9.29 (1) adds games. Your Control Center remains on the host PC. An approved web account has playback access only.
+PC 9.30.1 includes an optional web player. Roku 9.30 (1) adds games. Your Control Center remains on the host PC. An approved web account has playback access only.
 
 1. On the host PC, unlock Control Center and open Nova Web. Click Open Web Library. Copy only files you have permission to share directly into that folder. MP4 with H.264 and AAC and MP3 are good starting formats. Each approved member can play and save copies of all files in that folder.
 2. Click Local preview. The first start installs the web server dependency from PyPI in a separate Python environment. Use 64-bit Python 3.12. Open the displayed link, click Create account, and choose a unique password of at least 12 characters.
@@ -70,7 +85,7 @@ Use a Roku you control. Review [Roku's developer setup instructions](https://dev
 1. On the Roku remote press Home three times, Up twice, then Right, Left, Right, Left, Right.
 2. Note the Roku address. Enable the Development Application Installer, review the agreement, set a developer password and let the Roku restart. Keep this password private and separate from your Roku account password.
 3. On the PC open the Roku address shown on the TV in a browser. Sign in as **rokudev** with the developer password.
-4. Choose Upload and select **Nova_Hub_9_29_Roku.zip** from the installed folder. Choose Install with zip or Replace if upgrading. Uploading the Windows ZIP here causes a missing manifest error.
+4. Choose Upload and select **Nova_Hub_9_30_Roku.zip** from the installed folder. Choose Install with zip or Replace if upgrading. Uploading the Windows ZIP here causes a missing manifest error.
 
 ## 3. Pair once
 
